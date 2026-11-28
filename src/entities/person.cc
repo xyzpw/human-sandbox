@@ -489,6 +489,9 @@ void Person::create(GameContext &context, Vector2 pos, bool flip)
 						    PERSON_DENSITY, flip);
 		Rigidbody &rb = *bp.rigidbody;
 
+		b2Shape_SetRestitution(rb.shape_id, 0);
+		b2Shape_SetFriction(rb.shape_id, 0.5f);
+
 		b2Body_EnableSleeping(rb.id, false);
 		bodyPartSetLayers(bp);
 
