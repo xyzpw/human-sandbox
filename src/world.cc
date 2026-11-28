@@ -223,6 +223,7 @@ void World::createWorldBounds(b2WorldId world_id)
 		b2ShapeDef shape = b2DefaultShapeDef();
 		shape.filter.categoryBits = COLLISION_ALL;
 		shape.material.friction = 0.5f;
+		shape.material.restitution = 0;
 		shape.enableContactEvents = true;
 		shape.enableHitEvents = true;
 		b2CreatePolygonShape(bid, &shape, &box);
