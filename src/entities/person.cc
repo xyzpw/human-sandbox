@@ -184,8 +184,7 @@ static void bodyPartCheckHitEvents(BodyPart &bp, Person &per,
 
 static void bodyPartCheckConstraintForces(BodyPart &bp, Person &per)
 {
-	float dt_sq = GetFrameTime() * GetFrameTime();
-	float resist_sq = bp.impact_resistance * bp.impact_resistance;
+	float resist_sq = bp.break_force * bp.break_force;
 
 	float sq_max = 0;
 	for (auto &jt : bp.joints) {
@@ -193,31 +192,26 @@ static void bodyPartCheckConstraintForces(BodyPart &bp, Person &per)
 			continue;
 
 		b2Vec2 force = jt.getConstraintForce();
-		float imp_sq = b2LengthSquared(force) * dt_sq;
+		float force_sq = b2LengthSquared(force);
 
-		if (imp_sq > sq_max)
-			sq_max = imp_sq;
+		if (force_sq > sq_max)
+			sq_max = force_sq;
 	}
 
 	if (sq_max <= resist_sq)
 		return;
 
-	float impulse = std::sqrt(sq_max);
-	float dmg = impulse / (2 * bp.impact_resistance);
-
-	bp.health -= dmg;
-
-	if (bp.hasBrain())
-		per.setConsciousness(per.consciousness - dmg);
-
-	if (impulse >= bp.break_force)
-		bp.breakBone();
+	float force = std::sqrtf(sq_max);
+	if (force > bp.break_force) {
+		float f = (force / bp.break_force - 1) * GetFrameTime();
+		bp.stress_constraint = clamp01(bp.stress_constraint + f);
+	}
 }
 
 /*
  * handle torque damage applied to body part joints
  */
-static void bodyPartCheckTorque(BodyPart &bp, Person &per, Camera2D cam)
+static void bodyPartCheckTorque(BodyPart &bp, Person &per)
 {
 	float stress_max = 0;
 
@@ -233,25 +227,7 @@ static void bodyPartCheckTorque(BodyPart &bp, Person &per, Camera2D cam)
 			stress_max = stress;
 	}
 
-	if (stress_max == 0) {
-		if (isOpenUnitInterval(bp.bone_integrity)) {
-			float f = bp.bone_integrity * 0.1f;
-			bp.bone_integrity += f * GetFrameTime();
-		}
-		return;
-	}
-
-	bp.bone_integrity = clamp01(bp.bone_integrity - stress_max);
-	if (bp.bone_integrity > 0)
-		return;
-
-	bp.breakBone();
-	bp.health = std::fmin(0, bp.health);
-
-	Vector2 v = bodyScreenPosition(bp.rigidbody->id, cam);
-	float volume = Normalize(cam.zoom, CAMERA_ZOOM_MIN, CAMERA_ZOOM_MAX);
-	if (cameraIsVisible(cam, v))
-		asset_manager.playSound("bone_snap.mp3", volume);
+	bp.stress_torque = stress_max;
 }
 
 static void bodyPartUpdateStress(BodyPart &bp, Camera2D cam)
@@ -397,7 +373,8 @@ static void personUpdateBodyDamage(Person &per, const GameContext &cont)
 	for (auto &bp : per.body_parts) {
 		bodyPartCheckHitEvents(bp, per, contacts);
 		bodyPartCheckConstraintForces(bp, per);
-		bodyPartCheckTorque(bp, per, cont.camera);
+		bodyPartCheckTorque(bp, per);
+		bodyPartUpdateStress(bp, cont.camera);
 
 		if (heart_stopped) {
 			float f = 1.f / (bp.hasBrain() ? 15 : 300);
@@ -409,7 +386,7 @@ static void personUpdateBodyDamage(Person &per, const GameContext &cont)
 
 		if (bp.type == head && bp.health <= 0)
 			per.kill();
-		if (bp.type == torso_middle && bp.bone_integrity == 0)
+		if (bp.type == torso_middle && bp.broken)
 			paralyze = true;
 
 		if (paralyze)
@@ -492,6 +469,7 @@ void BodyPart::breakBone()
 	}
 
 	bone_integrity = 0;
+	broken = true;
 }
 
 void Person::create(GameContext &context, Vector2 pos, bool flip)

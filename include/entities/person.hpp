@@ -54,6 +54,10 @@ struct BodyPart : Entity {
 
 	float health;
 	float bone_integrity;
+	float stress_torque;
+	float stress_constraint;
+
+	bool broken = false;
 
 	/*
 	 * load default data, e.g. constants
