@@ -626,9 +626,7 @@ void Person::setPose(PoseType p)
 
 void Person::kill()
 {
-	for (auto &bp : body_parts) {
-		bp.disable();
-	}
+	setPose(PoseType::rest);
 
 	alive = false;
 	consciousness = 0;
