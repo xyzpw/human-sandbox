@@ -164,10 +164,8 @@ static void bodyPartCheckHit(BodyPart &bp, Person &per,
 		float f = momentum / (2 * bp.impact_resistance);
 		bp.health -= f;
 
-		if (bp.type != BodyPartType::head)
-			return;
-
-		per.setConsciousness(per.consciousness - f);
+		if (bp.hasBrain() && per.alive)
+			per.setConsciousness(per.consciousness - f);
 	}
 }
 
@@ -344,8 +342,9 @@ static void personUpdateConsciousness(Person &per)
 	using enum PoseType;
 
 	bool heart = per.hasHeartbeat();
+	bool braindead = per.isBraindead();
 
-	if (heart && per.consciousness < 1) {
+	if (!braindead && per.consciousness < 1) {
 		const BodyPart &head = per.body_parts[0];
 
 		float f = 0.172f * head.health * GetFrameTime();
@@ -389,8 +388,10 @@ static void personUpdateBodyDamage(Person &per, const GameContext &cont)
 		if (!per.alive)
 			continue;
 
-		if (bp.type == head && bp.health <= 0)
+		if (bp.hasBrain() && (bp.health <= 0 || bp.broken)) {
+			bp.health = std::fmin(0, bp.health);
 			per.kill();
+		}
 		if (bp.type == torso_middle && bp.broken)
 			paralyze = true;
 
