@@ -283,20 +283,25 @@ static void personCheckAcceleration(Person &per)
 
 static void personUpdateFalling(Person &per)
 {
-	if (!per.isConscious())
+	if (!per.isConscious()) {
+		if (per.is_falling) {
+			per.setPose(PoseType::rest);
+			per.is_falling = false;
+		}
 		return;
+	}
 
 	BodyPart &head = per.body_parts[0];
 	b2Vec2 head_vel = head.rigidbody->getVelocity();
 	float speed_y = std::fabs(head_vel.y);
 
 	if (speed_y < 3) {
-		if (per.falling_time > 0) {
+		if (per.is_falling) {
 			per.setPose(PoseType::standing);
-			per.falling_time = 0;
+			per.is_falling = false;
 		}
 		return;
-	} else if (per.falling_time == 0) {
+	} else if (!per.is_falling) {
 		for (auto &bp : per.body_parts) {
 			for (auto &jt : bp.joints) {
 				jt.set_max_torque(100);
@@ -304,7 +309,7 @@ static void personUpdateFalling(Person &per)
 		}
 	}
 
-	per.falling_time += GetFrameTime();
+	per.is_falling = true;
 
 	for (auto &bp : per.body_parts) {
 		if (bp.hasBrain()) {

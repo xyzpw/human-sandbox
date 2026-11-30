@@ -115,7 +115,7 @@ struct Person {
 	bool alive;
 	float consciousness;
 
-	float falling_time = 0;
+	bool is_falling = false;
 
 	void create(GameContext &context, Vector2 pos, bool flip = false);
 	void destroy();
