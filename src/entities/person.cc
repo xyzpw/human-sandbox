@@ -408,7 +408,7 @@ void BodyPart::loadDefaults(BodyPartType t)
 	switch (t) {
 	case head:
 		impact_resistance = 100;
-		break_force = 200;
+		break_force = 500;
 		break_force_torque = 80;
 		texture = asset_manager.getTexture("person_head.png");
 		break;
@@ -436,7 +436,7 @@ void BodyPart::loadDefaults(BodyPartType t)
 		break;
 	case foot:
 		impact_resistance = 500;
-		break_force = 2000;
+		break_force = 1861;
 		break_force_torque = 200;
 		texture = asset_manager.getTexture("person_foot.png");
 		break;
