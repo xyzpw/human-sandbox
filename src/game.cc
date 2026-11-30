@@ -204,7 +204,7 @@ void Game::handleInputInteraction(float dt)
 	if (rot_dir != 0) {
 		float f = 135;
 		if (IsKeyDown(KEY_LEFT_SHIFT))
-			f += 45;
+			f = 360;
 		if (IsKeyDown(KEY_LEFT_CONTROL))
 			f -= 45;
 		input.heldRotate(DEG2RAD * f * rot_dir * dt);
