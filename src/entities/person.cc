@@ -254,6 +254,41 @@ static void bodyPartCheckTorque(BodyPart &bp, Person &per, Camera2D cam)
 		asset_manager.playSound("bone_snap.mp3", volume);
 }
 
+static void bodyPartUpdateStress(BodyPart &bp, Camera2D cam)
+{
+	float dt = GetFrameTime();
+	bool snap = false;
+
+	if (bp.stress_torque == 0) {
+		if (isOpenUnitInterval(bp.bone_integrity)) {
+			float f = bp.bone_integrity * 0.1f;
+			bp.bone_integrity += f * dt;
+		}
+	} else {
+		snap = bp.stress_torque > bp.bone_integrity && !bp.broken;
+		bp.bone_integrity = clamp01(bp.bone_integrity - bp.stress_torque);
+	}
+
+	if (bp.stress_constraint == 1) {
+		bp.bone_integrity = 0;
+	}
+
+	if (bp.bone_integrity == 0 && !bp.broken) {
+		bp.breakBone();
+	}
+
+	if (snap) {
+		Vector2 p = bodyScreenPosition(bp.rigidbody->id, cam);
+		float vol = Normalize(cam.zoom, CAMERA_ZOOM_MIN, CAMERA_ZOOM_MAX);
+		if (cameraIsVisible(cam, p))
+			asset_manager.playSound("bone_snap.mp3", vol);
+	}
+
+	float f = bp.stress_constraint * dt;
+	bp.stress_constraint = clamp01(bp.stress_constraint - f);
+	bp.stress_torque = 0;
+}
+
 static void personCheckAcceleration(Person &per)
 {
 	BodyPart &head = per.body_parts[0];
