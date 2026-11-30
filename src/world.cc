@@ -22,7 +22,7 @@ static float spawnableDensity(SpawnableType t)
 	case SpawnableType::cube_metal: density = 2700; break;
 	default: break;
 	}
-	return density * METER_TO_PIXEL;
+	return density;
 }
 
 void World::initialize(b2WorldId world_id)
