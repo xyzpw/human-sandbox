@@ -22,6 +22,11 @@ static Spawnable createSpawnable(SpawnableType t)
 		result.texture_name = "cube.png";
 		result.tint = {181, 183, 185, 255};
 		break;
+	case knife:
+		result.name = "Knife";
+		result.texture_name = "knife.png";
+		result.tint = {208, 208, 208, 255};
+		break;
 	default:
 		break;
 	}

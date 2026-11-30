@@ -5,6 +5,7 @@
 enum class SpawnableType {
 	person,
 	cube_metal,
+	knife,
 	_count,
 };
 
