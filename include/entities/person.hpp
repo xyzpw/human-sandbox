@@ -43,7 +43,7 @@ constexpr PoseConfig pose_configs[(int)PoseType::_count] = {
 
 struct BodyPart : Entity {
 	BodyPartType type;
-	std::vector<JointRev> joints;
+	JointRev joint;
 	bool background;
 
 	float impact_resistance;
@@ -71,14 +71,12 @@ struct BodyPart : Entity {
 	 */
 	void influenceMotorSpeed(float val, float influence)
 	{
-		for (auto &jt : joints) {
-			if (!jt)
-				continue;
+		if (!joint)
+			return;
 
-			float cur = jt.getMotorSpeed();
-			float next = Lerp(cur, val, influence);
-			jt.setMotorSpeed(next);
-		}
+		float cur = joint.getMotorSpeed();
+		float next = Lerp(cur, val, influence);
+		joint.setMotorSpeed(next);
 	}
 
 	void disable();

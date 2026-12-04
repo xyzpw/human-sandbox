@@ -92,7 +92,7 @@ static void bodyPartAddJoint(b2WorldId world, BodyPart &a, BodyPart &b,
 	rev.enableMotor(true);
 	rev.setMotorSpeed(0);
 
-	a.joints.push_back(rev);
+	b.joint = rev;
 }
 
 /*
@@ -182,24 +182,15 @@ static void bodyPartCheckHitEvents(BodyPart &bp, Person &per,
 
 static void bodyPartCheckConstraintForces(BodyPart &bp, Person &per)
 {
-	float resist_sq = bp.break_force * bp.break_force;
-
-	float sq_max = 0;
-	for (auto &jt : bp.joints) {
-		if (!jt)
-			continue;
-
-		b2Vec2 force = jt.getConstraintForce();
-		float force_sq = b2LengthSquared(force);
-
-		if (force_sq > sq_max)
-			sq_max = force_sq;
-	}
-
-	if (sq_max <= resist_sq)
+	if (!bp.joint)
 		return;
 
-	float force = std::sqrtf(sq_max);
+	float force_sq = b2LengthSquared(bp.joint.getConstraintForce());
+
+	if (force_sq <= bp.break_force * bp.break_force)
+		return;
+
+	float force = std::sqrtf(force_sq);
 	if (force > bp.break_force) {
 		float f = (force / bp.break_force - 1) * GetFrameTime();
 		bp.stress_constraint = clamp01(bp.stress_constraint + f);
@@ -211,21 +202,13 @@ static void bodyPartCheckConstraintForces(BodyPart &bp, Person &per)
  */
 static void bodyPartCheckTorque(BodyPart &bp, Person &per)
 {
-	float stress_max = 0;
+	JointRev &rev = bp.joint;
+	if (!rev)
+		return;
 
-	for (auto &jt : bp.joints) {
-		if (!jt)
-			continue;
-
-		float tor = std::fabs(jt.getTorque());
-		float stress = (tor / bp.break_force_torque - 1) * GetFrameTime();
-		stress = clamp01(stress);
-
-		if (stress > stress_max)
-			stress_max = stress;
-	}
-
-	bp.stress_torque = stress_max;
+	float tor = std::fabs(rev.getTorque());
+	float stress = tor / bp.break_force_torque - 1;
+	bp.stress_torque = clamp01(stress * GetFrameTime());
 }
 
 static void bodyPartUpdateStress(BodyPart &bp, Camera2D cam)
@@ -301,9 +284,8 @@ static void personUpdateFalling(Person &per)
 		return;
 	} else if (!per.is_falling) {
 		for (auto &bp : per.body_parts) {
-			for (auto &jt : bp.joints) {
-				jt.set_max_torque(100);
-			}
+			if (bp.joint)
+				bp.joint.set_max_torque(100);
 		}
 	}
 
@@ -388,7 +370,9 @@ static void personUpdateBodyDamage(Person &per, const GameContext &cont)
 		if (!per.alive)
 			continue;
 
-		if (bp.hasBrain() && (bp.health <= 0 || bp.broken)) {
+		bool lethal = (bp.broken && bp.type == torso_top) ||
+			      (bp.hasBrain() && bp.health <= 0);
+		if (lethal) {
 			bp.health = std::fmin(0, bp.health);
 			per.kill();
 		}
@@ -423,7 +407,7 @@ void BodyPart::loadDefaults(BodyPartType t)
 	case torso_bottom:
 		impact_resistance = 300;
 		break_force = t == torso_top ? 3000 : 1275;
-		break_force_torque = 1000;
+		break_force_torque = t == torso_top ? 80 : 1000;
 		texture = asset_manager.getTexture("person_body.png");
 		break;
 	case arm_upper:
@@ -455,23 +439,18 @@ void BodyPart::disable()
 {
 	float hz = poseBodyPartHertz(PoseType::rest, type);
 	float damp = pose_configs[(int)PoseType::rest].base_damping;
-	for (auto &jt : joints) {
-		if (!jt)
-			continue;
 
-		jt.set_hertz(hz);
-		jt.set_damping_ratio(damp);
-		jt.setMotorSpeed(0);
+	if (joint) {
+		joint.set_hertz(hz);
+		joint.set_damping_ratio(damp);
+		joint.setMotorSpeed(0);
 	}
 }
 
 void BodyPart::breakBone()
 {
-	for (auto &jt : joints) {
-		if (!jt)
-			continue;
-
-		jt.enable_limit(false);
+	if (joint) {
+		joint.enable_limit(false);
 	}
 
 	bone_integrity = 0;
@@ -552,40 +531,37 @@ void Person::create(GameContext &context, Vector2 pos, bool flip)
 
 	/*
 	 * set and enable revolute joint limits
-	 * @ind: body part joint index
 	 */
-	auto fn_limit = [&](BodyPart &bp, float lo, float hi, int ind = 0) {
-		JointRev &rev = bp.joints[ind];
+	auto fn_limit = [&](BodyPart &bp, float lo, float hi) {
+		JointRev &rev = bp.joint;
 		rev.set_limits(lo, hi);
 		rev.enable_limit(true);
 	};
 
 	// neck
-	fn_limit(body_parts[0], -0.8, 0.8);
+	fn_limit(body_parts[1], -0.8f, 0.8f);
 
 	/* torso */
-	fn_limit(body_parts[1], -0.35, 0.35); // top
-	fn_limit(body_parts[2], -0.35, 0.35); // middle
+	fn_limit(body_parts[2], -0.35f, 0.35f);
+	fn_limit(body_parts[3], -0.35f, 0.35f);
 
 	/* shoulder */
-	fn_limit(body_parts[1], -2.6, 2.6, 1);
-	fn_limit(body_parts[1], -2.6, 2.6, 2);
+	fn_limit(body_parts[4], -2.6f, 2.6f);
+	fn_limit(body_parts[5], -2.6f, 2.6f);
 
 	/* elbow */
-	fn_limit(*getBodyPart(arm_upper, true), -0.1, 2);
-	fn_limit(*getBodyPart(arm_upper, false), -0.1, 2);
+	fn_limit(body_parts[6], -0.1f, 2);
+	fn_limit(body_parts[7], -0.1f, 2);
 
-	/* upper leg */
-	fn_limit(body_parts[3], -0.25, 1.5, 0);
-	fn_limit(body_parts[3], -0.25, 1.5, 1);
-
-	/* lower leg */
-	fn_limit(*getBodyPart(leg_upper, true), -2, 0.1);
-	fn_limit(*getBodyPart(leg_upper, false), -2, 0.1);
+	/* legs */
+	fn_limit(body_parts[8], -0.25f, 1.5f);
+	fn_limit(body_parts[9], -0.25f, 1.5f);
+	fn_limit(body_parts[10], -2, 0.1f);
+	fn_limit(body_parts[11], -2, 0.1f);
 
 	/* foot */
-	fn_limit(*getBodyPart(leg_lower, true), -0.1, 0.15);
-	fn_limit(*getBodyPart(leg_lower, false), -0.1, 0.15);
+	fn_limit(body_parts[12], -0.1f, 0.15f);
+	fn_limit(body_parts[13], -0.1f, 0.15f);
 
 	setPose(PoseType::rest);
 }
@@ -613,13 +589,14 @@ void Person::setPose(PoseType p)
 
 	float damp = pose_configs[(int)p].base_damping;
 	for (auto &bp : body_parts) {
+		if (!bp.joint)
+			continue;
+
 		float hz = poseBodyPartHertz(p, bp.type);
-		for (auto &jt : bp.joints) {
-			jt.set_hertz(hz);
-			jt.set_damping_ratio(damp);
-			jt.setMotorSpeed(0);
-			jt.set_max_torque(0);
-		}
+		bp.joint.set_hertz(hz);
+		bp.joint.set_damping_ratio(damp);
+		bp.joint.setMotorSpeed(0);
+		bp.joint.set_max_torque(0);
 	}
 
 	pose = p;

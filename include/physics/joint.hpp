@@ -14,6 +14,7 @@ struct JointRev {
 	 */
 	JointRev(b2WorldId world, b2BodyId a, b2BodyId b, b2Vec2 point,
 		 bool collide);
+	JointRev() {};
 
 	/*
 	 * return: joint rotation limits {x=min, y=max}
