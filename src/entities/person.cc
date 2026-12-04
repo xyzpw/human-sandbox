@@ -192,10 +192,8 @@ static void bodyPartCheckConstraintForces(BodyPart &bp, Person &per)
 		return;
 
 	float force = std::sqrtf(force_sq);
-	if (force > bp.break_force) {
-		float f = (force / bp.break_force - 1) * GetFrameTime();
-		bp.stress_constraint = clamp01(bp.stress_constraint + f);
-	}
+	float f = (force / bp.break_force - 1) * GetFrameTime();
+	bp.stress_constraint = clamp01(bp.stress_constraint + f);
 }
 
 /*
