@@ -10,6 +10,7 @@
 #include "assets.hpp"
 #include "utils/math.hpp"
 #include "utils/raylib.hpp"
+#include "utils/physics.hpp"
 #include "constants.hpp"
 #include "context.hpp"
 #include "physics/joint.hpp"
@@ -160,9 +161,12 @@ static void bodyPartCheckHit(BodyPart &bp, Person &per,
 	    !B2_ID_EQUALS(hit.shapeIdB, rb.shape_id))
 		return;
 
-	float momentum = rb.getMass() * hit.approachSpeed;
-	if (momentum > bp.impact_resistance) {
-		float f = momentum / (2 * bp.impact_resistance);
+	float mass = hitReducedMass(hit);
+	float energy = 0.5f * mass * hit.approachSpeed * hit.approachSpeed;
+	float force = mass * hit.approachSpeed / PHYSICS_STEP_TIME;
+
+	if (energy > bp.impact_resistance) {
+		float f = energy / (2 * bp.impact_resistance);
 		bp.health -= f;
 
 		if (bp.hasBrain() && per.alive)
