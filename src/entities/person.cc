@@ -172,6 +172,11 @@ static void bodyPartCheckHit(BodyPart &bp, Person &per,
 		if (bp.hasBrain() && per.alive)
 			per.setConsciousness(per.consciousness - f);
 	}
+
+	if (force > bp.break_force) {
+		float f = force / (2 * bp.break_force);
+		bp.stress_constraint = clamp01(bp.stress_constraint + f);
+	}
 }
 
 /*
