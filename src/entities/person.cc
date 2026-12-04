@@ -5,6 +5,7 @@
 #include <string>
 #include <cassert>
 #include <cmath>
+#include "entities/person_movement.hpp"
 #include "common/types.hpp"
 #include "assets.hpp"
 #include "utils/math.hpp"
@@ -291,32 +292,7 @@ static void personUpdateFalling(Person &per)
 
 	per.is_falling = true;
 
-	for (auto &bp : per.body_parts) {
-		if (bp.hasBrain()) {
-			bp.influenceMotorSpeed(0.8f, 1);
-			continue;
-		}
-
-		int dist = bp.getDistanceToBrain();
-		bool torso = bp.isTorso();
-		bool arm = !torso && dist < 4;
-
-		float rad = 0;
-		float influence = 1;
-
-		if (torso) {
-			rad = dist == 1 ? 0.5f : (dist == 2 ? 0.33f : 0.2f);
-			influence = 1;
-		} else if (arm) {
-			rad = speed_y < 10 ? 1.2f : (dist == 2 ? 12.5f : 8);
-			influence = inverseLerp(3, 7, speed_y);
-		} else {
-			rad = -1;
-			influence = inverseLerp(0, 3, speed_y);
-		}
-
-		bp.influenceMotorSpeed(rad, influence);
-	}
+	personAnimateFalling(per);
 }
 
 static void personUpdateConsciousness(Person &per)
