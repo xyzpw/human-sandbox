@@ -14,6 +14,36 @@
 #include "constants.hpp"
 #include "common/names.hpp"
 
+enum class ClearType {
+	all,
+	living,
+};
+
+/*
+ * clear world items
+ */
+static void worldClearItems(World &world, ClearType t)
+{
+	if (t == ClearType::all) {
+		for (auto &it : world.items) {
+			it.destroy();
+		}
+		world.items.clear();
+		return;
+	}
+
+	auto pred = [&](WorldItem &i) {
+		Person *p = i.get_if<Person>();
+		if (!p)
+			return false;
+
+		i.destroy();
+		return true;
+	};
+
+	std::erase_if(world.items, pred);
+}
+
 static float spawnableDensity(SpawnableType t)
 {
 	float density = 0;
@@ -41,26 +71,13 @@ void World::initialize(b2WorldId world_id)
 
 void World::clearItems()
 {
-	int size = items.size();
-	for (int i = 0; i < size; i++) {
-		items[i].destroy();
-	}
-	items.clear();
-
+	worldClearItems(*this, ClearType::all);
 	toast_manager.notify("cleared items");
 }
 
 void World::clearLiving()
 {
-	auto pred = [](WorldItem &i) {
-		if (!i.isType<Person>())
-			return false;
-
-		i.destroy();
-		return true;
-	};
-
-	std::erase_if(items, pred);
+	worldClearItems(*this, ClearType::living);
 	toast_manager.notify("cleared living");
 }
 
