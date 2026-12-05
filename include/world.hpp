@@ -12,8 +12,8 @@
 struct GameContext;
 
 constexpr Vector2 BACKGROUND_AREA_SIZE = {
-	50 * METER_TO_PIXEL,
-	20 * METER_TO_PIXEL
+	100 * METER_TO_PIXEL,
+	50 * METER_TO_PIXEL
 };
 
 struct WorldItem {
