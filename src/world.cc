@@ -17,11 +17,9 @@
 enum class ClearType {
 	all,
 	living,
+	corpses,
 };
 
-/*
- * clear world items
- */
 static void worldClearItems(World &world, ClearType t)
 {
 	if (t == ClearType::all) {
@@ -35,6 +33,9 @@ static void worldClearItems(World &world, ClearType t)
 	auto pred = [&](WorldItem &i) {
 		Person *p = i.get_if<Person>();
 		if (!p)
+			return false;
+
+		if (t == ClearType::corpses && p->alive)
 			return false;
 
 		i.destroy();
@@ -79,6 +80,12 @@ void World::clearLiving()
 {
 	worldClearItems(*this, ClearType::living);
 	toast_manager.notify("cleared living");
+}
+
+void World::clearCorpses()
+{
+	worldClearItems(*this, ClearType::corpses);
+	toast_manager.notify("cleared corpses");
 }
 
 void World::undoSpawn()

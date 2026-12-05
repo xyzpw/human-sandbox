@@ -11,6 +11,7 @@ struct SidebarButton {
 	enum class Type {
 		clear_all,
 		clear_living,
+		clear_corpses,
 		_count
 	};
 

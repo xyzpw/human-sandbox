@@ -57,6 +57,7 @@ struct World {
 
 	void clearItems();
 	void clearLiving();
+	void clearCorpses();
 	void undoSpawn();
 
 	void update(GameContext &context);

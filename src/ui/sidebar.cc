@@ -64,6 +64,9 @@ static void sidebarAddButtons(Sidebar &sb)
 		case Type::clear_living:
 			btn.text = "Clear Living";
 			break;
+		case Type::clear_corpses:
+			btn.text = "Clear Corpses";
+			break;
 		default:
 			continue;
 		}
@@ -135,6 +138,8 @@ void Sidebar::clickMouse(Vector2 mouse, World &world)
 			world.clearItems();
 		if (btn.type == Type::clear_living)
 			world.clearLiving();
+		if (btn.type == Type::clear_corpses)
+			world.clearCorpses();
 	}
 }
 
