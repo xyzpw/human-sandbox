@@ -111,6 +111,7 @@ struct Person {
 	PoseType pose;
 
 	bool alive;
+	bool brain_damaged = false;
 	float consciousness;
 
 	bool is_falling = false;
