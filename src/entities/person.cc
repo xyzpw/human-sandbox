@@ -436,7 +436,9 @@ void BodyPart::disable()
 
 void BodyPart::breakBone()
 {
-	if (joint) {
+	if (isTorso() && getDistanceToBrain() != 1) {
+		joint.set_limits(-0.6f, 0.6f);
+	} else if (joint) {
 		joint.enable_limit(false);
 	}
 
