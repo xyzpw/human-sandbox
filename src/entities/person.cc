@@ -20,6 +20,8 @@
 constexpr float loc_accel_sq = 89 * 89;
 // loss of conscious rate per acceleration threshold
 constexpr float accel_loc_rate = 0.11f * (1 - PERSON_CONSCIOUS_THRESHOLD);
+// loss of consciousness rate when there is no heartbeat
+constexpr float heart_loc_rate = 0.125f * (1 - PERSON_CONSCIOUS_THRESHOLD);
 
 /*
  * check if person should have two same body parts, i.e. one as background
@@ -319,7 +321,7 @@ static void personUpdateConsciousness(Person &per)
 	}
 
 	if (!heart && per.consciousness > 0) {
-		float f = GetFrameTime() / 8;
+		float f = heart_loc_rate * GetFrameTime();
 		per.setConsciousness(per.consciousness - f);
 	}
 }
