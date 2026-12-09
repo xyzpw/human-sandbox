@@ -168,13 +168,13 @@ static void bodyPartCheckHit(BodyPart &bp, Person &per,
 	float force = mass * hit.approachSpeed / PHYSICS_STEP_TIME;
 
 	if (energy > bp.impact_resistance) {
-		float f = energy / (2 * bp.impact_resistance);
-		bp.health -= f;
+		float dmg = energy / (2 * bp.impact_resistance);
+		bp.health -= dmg;
 
 		if (bp.hasBrain() && !per.brain_damaged)
-			per.brain_damaged = randFloat() < f;
+			per.brain_damaged = randFloat() < dmg;
 		if (bp.hasBrain() && per.alive)
-			per.setConsciousness(per.consciousness - f);
+			per.setConsciousness(per.consciousness - dmg);
 	}
 
 	if (force > bp.break_force) {
