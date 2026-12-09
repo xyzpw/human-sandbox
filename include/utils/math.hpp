@@ -16,6 +16,8 @@ float inverseLerp(float a, float b, float val);
  */
 bool isOpenUnitInterval(float f);
 
+float randFloat();
+
 b2Vec2 vecToB2(Vector2 v);
 Vector2 b2ToVec(b2Vec2 v);
 

@@ -19,6 +19,12 @@ bool isOpenUnitInterval(float f)
 	return f > 0 && f < 1;
 }
 
+
+float randFloat()
+{
+	return 1e-6f * GetRandomValue(0, 1e+6f);
+}
+
 b2Vec2 vecToB2(Vector2 v)
 {
 	return (b2Vec2){v.x, -v.y};
