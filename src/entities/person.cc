@@ -365,9 +365,9 @@ static void personUpdateHeartrate(Person &per)
 
 	float rate = 0;
 	for (auto &bp : per.body_parts) {
-		float frac = bp.blood_volume / PERSON_BLOOD_VOLUME;
-		rate += frac * heart_baseline;
+		rate += bp.blood_volume;
 	}
+	rate = PERSON_BLOOD_VOLUME / rate * heart_baseline;
 
 	per.heartrate = Clamp(rate, 0, 180);
 }
