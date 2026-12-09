@@ -15,6 +15,7 @@ constexpr Color PERSON_TINT = {190, 190, 190, 255};
 constexpr float PERSON_DENSITY = 70.f /
 	(11 * 89 * PIXEL_TO_METER * PIXEL_TO_METER);
 constexpr float PERSON_CONSCIOUS_THRESHOLD = 0.9f;
+constexpr float	PERSON_BLOOD_VOLUME = 5.6f;
 
 struct PoseConfig {
 	float base_frequency;
@@ -53,6 +54,8 @@ struct BodyPart : Entity {
 	float break_force_torque;
 
 	float health;
+	float blood_volume;
+	float internal_bleeding = 0;
 	float bone_integrity;
 	float stress_torque;
 	float stress_constraint;

@@ -22,6 +22,8 @@ constexpr float loc_accel_sq = 89 * 89;
 constexpr float accel_loc_rate = 0.11f * (1 - PERSON_CONSCIOUS_THRESHOLD);
 // loss of consciousness rate when there is no heartbeat
 constexpr float heart_loc_rate = 0.125f * (1 - PERSON_CONSCIOUS_THRESHOLD);
+// rate of decay in bleeding rate
+constexpr float bleeding_decay_rate = 1 / (4.5f * 60);
 
 /*
  * check if person should have two same body parts, i.e. one as background
@@ -261,6 +263,22 @@ static void bodyPartUpdateStress(BodyPart &bp, Camera2D cam)
 	bp.stress_torque = 0;
 }
 
+static void bodyPartUpdateBleeding(BodyPart &bp)
+{
+	if (bp.internal_bleeding == 0)
+		return;
+
+	float dt = GetFrameTime();
+	float decay = bleeding_decay_rate * dt;
+	float internal_prev = bp.internal_bleeding;
+
+	bp.internal_bleeding -= bp.internal_bleeding * decay;
+	bp.internal_bleeding = std::fmax(bp.internal_bleeding, 0);
+
+	bp.blood_volume -= 0.5f * (internal_prev + bp.internal_bleeding);
+	bp.blood_volume = std::fmax(bp.blood_volume, 0);
+}
+
 static void personCheckAcceleration(Person &per)
 {
 	BodyPart &head = per.body_parts[0];
@@ -351,6 +369,7 @@ static void personUpdateBodyDamage(Person &per, const GameContext &cont)
 		bodyPartCheckConstraintForces(bp, per);
 		bodyPartCheckTorque(bp, per);
 		bodyPartUpdateStress(bp, cont.camera);
+		bodyPartUpdateBleeding(bp);
 
 		if (heart_stopped) {
 			float f = 1.f / (bp.hasBrain() ? 15 : 300);
@@ -456,6 +475,9 @@ void Person::create(GameContext &context, Vector2 pos, bool flip)
 	b2WorldId world = context.physics.world_id;
 	PhysicsManager &phys = context.physics;
 
+	static const int body_parts_size = 14;
+	body_parts.reserve(body_parts_size);
+
 	auto fn_connect = [&](BodyPart &prev, BodyPart &curr,
 			      bool top = false) {
 		bodyPartAddJoint(world, prev, curr, top);
@@ -468,6 +490,7 @@ void Person::create(GameContext &context, Vector2 pos, bool flip)
 	for (int i = 0; i < size; i++) {
 		BodyPartType type = (BodyPartType)i;
 		BodyPart bp{.type = type, .background = true};
+		bp.blood_volume = PERSON_BLOOD_VOLUME / body_parts_size;
 
 		bp.loadDefaults(type);
 		bp.flip = flip;
