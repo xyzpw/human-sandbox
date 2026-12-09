@@ -24,6 +24,8 @@ constexpr float accel_loc_rate = 0.11f * (1 - PERSON_CONSCIOUS_THRESHOLD);
 constexpr float heart_loc_rate = 0.125f * (1 - PERSON_CONSCIOUS_THRESHOLD);
 // rate of decay in bleeding rate
 constexpr float bleeding_decay_rate = 1 / (4.5f * 60);
+// blood volume per body part
+constexpr float bodypart_blood = PERSON_BLOOD_VOLUME / 14;
 
 /*
  * check if person should have two same body parts, i.e. one as background
@@ -513,7 +515,7 @@ void Person::create(GameContext &context, Vector2 pos, bool flip)
 	for (int i = 0; i < size; i++) {
 		BodyPartType type = (BodyPartType)i;
 		BodyPart bp{.type = type, .background = true};
-		bp.blood_volume = PERSON_BLOOD_VOLUME / body_parts_size;
+		bp.blood_volume = bodypart_blood;
 
 		bp.loadDefaults(type);
 		bp.flip = flip;
