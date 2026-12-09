@@ -270,6 +270,8 @@ static void bodyPartUpdateBleeding(BodyPart &bp)
 	if (bp.internal_bleeding == 0)
 		return;
 
+	static const float blood_vital = 0.6f * bodypart_blood;
+
 	float dt = GetFrameTime();
 	float decay = bleeding_decay_rate * dt;
 	float internal_prev = bp.internal_bleeding;
@@ -279,6 +281,9 @@ static void bodyPartUpdateBleeding(BodyPart &bp)
 
 	bp.blood_volume -= 0.5f * (internal_prev + bp.internal_bleeding) * dt;
 	bp.blood_volume = std::fmax(bp.blood_volume, 0);
+
+	if (bp.blood_volume < blood_vital && bp.health > 0)
+		bp.health = 0;
 }
 
 static void personCheckAcceleration(Person &per)
