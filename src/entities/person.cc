@@ -277,7 +277,7 @@ static void bodyPartUpdateBleeding(BodyPart &bp)
 	bp.internal_bleeding -= bp.internal_bleeding * decay;
 	bp.internal_bleeding = std::fmax(bp.internal_bleeding, 0);
 
-	bp.blood_volume -= 0.5f * (internal_prev + bp.internal_bleeding);
+	bp.blood_volume -= 0.5f * (internal_prev + bp.internal_bleeding) * dt;
 	bp.blood_volume = std::fmax(bp.blood_volume, 0);
 }
 
