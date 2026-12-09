@@ -347,6 +347,29 @@ static void personUpdateConsciousness(Person &per)
 	}
 }
 
+static void personUpdateHeartrate(Person &per)
+{
+	static const float heart_baseline = PERSON_BLOOD_VOLUME / 0.07f;
+
+	/* set to 0 if top torso is dead */
+	BodyPart &heart_bp = per.body_parts[(int)BodyPartType::torso_top];
+	if (heart_bp.health <= 0) {
+		per.heartrate = 0;
+		return;
+	}
+
+	if (per.isBraindead())
+		return;
+
+	float rate = 0;
+	for (auto &bp : per.body_parts) {
+		float frac = bp.blood_volume / PERSON_BLOOD_VOLUME;
+		rate += frac * heart_baseline;
+	}
+
+	per.heartrate = Clamp(rate, 0, 180);
+}
+
 /*
  * process the damage of each body part
  */
@@ -578,6 +601,7 @@ void Person::create(GameContext &context, Vector2 pos, bool flip)
 	fn_limit(body_parts[12], -0.1f, 0.15f);
 	fn_limit(body_parts[13], -0.1f, 0.15f);
 
+	personUpdateHeartrate(*this);
 	setPose(PoseType::rest);
 }
 
@@ -593,6 +617,7 @@ void Person::update(GameContext &context)
 	if (context.physics.paused)
 		return;
 
+	personUpdateHeartrate(*this);
 	personUpdateFalling(*this);
 	personUpdateBodyDamage(*this, context);
 	personUpdateConsciousness(*this);

@@ -116,6 +116,7 @@ struct Person {
 	bool alive;
 	bool brain_damaged = false;
 	float consciousness;
+	float heartrate;
 
 	bool is_falling = false;
 
@@ -128,14 +129,7 @@ struct Person {
 
 	void kill();
 
-	bool hasHeartbeat() const
-	{
-		for (const auto &p : body_parts) {
-			if (p.hasHeart())
-				return p.health > 0;
-		}
-		return false;
-	}
+	bool hasHeartbeat() const { return heartrate > 0; }
 	bool isBraindead() const { return body_parts[0].health <= 0; }
 	bool isConscious() const
 	{
