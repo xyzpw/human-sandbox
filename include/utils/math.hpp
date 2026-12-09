@@ -16,6 +16,13 @@ float inverseLerp(float a, float b, float val);
  */
 bool isOpenUnitInterval(float f);
 
+/*
+ * raise @x to @y power
+ *
+ * Use this if the exponent is a whole number
+ */
+float powfi(float x, int y);
+
 float randFloat();
 
 b2Vec2 vecToB2(Vector2 v);

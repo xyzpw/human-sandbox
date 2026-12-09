@@ -19,6 +19,24 @@ bool isOpenUnitInterval(float f)
 	return f > 0 && f < 1;
 }
 
+float powfi(float x, int y)
+{
+	if (y < 0) {
+		x = 1 / x;
+		y = -y;
+	}
+
+	float ret = 1;
+	while (y > 0) {
+		if (y & 1)
+			ret *= x;
+
+		x *= x;
+		y >>= 1;
+	}
+
+	return ret;
+}
 
 float randFloat()
 {
