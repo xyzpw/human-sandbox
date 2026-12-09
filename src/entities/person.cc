@@ -180,7 +180,7 @@ static void bodyPartCheckHit(BodyPart &bp, Person &per,
 			p = 1.f / (1 + p);
 			per.brain_damaged = randFloat() < p;
 		}
-		if (bp.hasBrain() && per.alive)
+		if (bp.hasBrain() && bp.health > 0)
 			per.setConsciousness(per.consciousness - dmg);
 	}
 
@@ -290,7 +290,7 @@ static void personCheckAcceleration(Person &per)
 {
 	BodyPart &head = per.body_parts[0];
 
-	if (per.alive) {
+	if (per.isBraindead()) {
 		float acc_sq = b2LengthSquared(head.rigidbody->acceleration);
 
 		if (acc_sq > loc_accel_sq) {
@@ -406,15 +406,13 @@ static void personUpdateBodyDamage(Person &per, const GameContext &cont)
 			bp.health -= f * GetFrameTime();
 		}
 
-		if (!per.alive)
+		if (per.isBraindead())
 			continue;
 
-		bool lethal = (bp.broken && bp.type == torso_top) ||
-			      (bp.hasBrain() && bp.health <= 0);
-		if (lethal) {
-			bp.health = std::fmin(0, bp.health);
+		if (bp.broken && bp.type == torso_top) {
 			per.kill();
 		}
+
 		if (bp.type == torso_middle && bp.broken)
 			paralyze = true;
 
@@ -513,7 +511,6 @@ void Person::create(GameContext &context, Vector2 pos, bool flip)
 		bodyPartAddJoint(world, prev, curr, top);
 	};
 
-	alive = true;
 	consciousness = 1;
 
 	int size = (int)BodyPartType::_count;
@@ -653,6 +650,6 @@ void Person::kill()
 {
 	setPose(PoseType::rest);
 
-	alive = false;
+	body_parts[0].health = std::fmin(0, body_parts[0].health);
 	consciousness = 0;
 }
