@@ -35,7 +35,7 @@ static void worldClearItems(World &world, ClearType t)
 		if (!p)
 			return false;
 
-		if (t == ClearType::corpses && p->alive)
+		if (t == ClearType::corpses && !p->isBraindead())
 			return false;
 
 		i.destroy();
