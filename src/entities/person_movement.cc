@@ -6,6 +6,29 @@
 #include "utils/math.hpp"
 #include "utils/physics.hpp"
 
+void personStandUpright(Person &person)
+{
+	using enum BodyPartType;
+
+	for (auto &bp : person.body_parts) {
+		BodyPartType type = bp.type;
+		if (type == head || type == arm_upper ||
+		    type == arm_lower || type == foot)
+			continue;
+
+		Rigidbody &rb = *bp.rigidbody;
+
+		float angle = 0 - bodyAngle(rb.id);
+		float ang_vel = b2Body_GetAngularVelocity(rb.id);
+
+		const float kp = 110;
+		const float kd = 14;
+
+		float tor = kp * angle - kd * ang_vel;
+		b2Body_ApplyTorque(rb.id, tor, true);
+	}
+}
+
 void personAnimateFalling(Person &p)
 {
 	BodyPart &head = p.body_parts[0];

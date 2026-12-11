@@ -626,6 +626,10 @@ void Person::update(GameContext &context)
 	if (context.physics.paused)
 		return;
 
+	if (pose == PoseType::standing && !is_falling) {
+		personStandUpright(*this);
+	}
+
 	personUpdateHeartrate(*this);
 	personUpdateFalling(*this);
 	personUpdateBodyDamage(*this, context);
