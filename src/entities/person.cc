@@ -182,7 +182,7 @@ static void bodyPartCheckHit(BodyPart &bp, Person &per,
 			p = 1.f / (1 + p);
 			per.brain_damaged = randFloat() < p;
 		}
-		if (bp.hasBrain() && bp.health > 0)
+		if (bp.hasBrain())
 			per.setConsciousness(per.consciousness - dmg);
 	}
 
