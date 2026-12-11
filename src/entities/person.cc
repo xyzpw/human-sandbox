@@ -346,7 +346,7 @@ static void personUpdateConsciousness(Person &per)
 	bool heart = per.hasHeartbeat();
 	bool braindead = per.isBraindead();
 
-	if (!braindead && per.consciousness < 1) {
+	if (!braindead && heart && per.consciousness < 1) {
 		const BodyPart &head = per.body_parts[0];
 
 		float f = 0.172f * head.health * GetFrameTime();
