@@ -447,7 +447,7 @@ void BodyPart::loadDefaults(BodyPartType t)
 	case torso_top:
 	case torso_middle:
 	case torso_bottom:
-		impact_resistance = 300;
+		impact_resistance = t == torso_top ? 250 : 300;
 		break_force = t == torso_top ? 3000 : 1275;
 		break_force_torque = t == torso_top ? 80 : 1000;
 		texture = asset_manager.getTexture("person_body.png");
