@@ -1,5 +1,6 @@
 #include "utils/physics.hpp"
 #include <box2d/box2d.h>
+#include <vector>
 
 float bodyAngle(b2BodyId body)
 {
@@ -28,4 +29,21 @@ float hitReducedMass(const b2ContactHitEvent &event)
 b2BodyType shapeBodyType(b2ShapeId s)
 {
 	return b2Body_GetType(b2Shape_GetBody(s));
+}
+
+bool shapeIsTouching(b2ShapeId a, b2ShapeId b)
+{
+	int capacity = b2Shape_GetContactCapacity(a);
+	std::vector<b2ContactData> data(capacity);
+	int count = b2Shape_GetContactData(a, data.data(), capacity);
+
+	for (int i = 0; i < count; ++i) {
+		b2ContactData contact = data[i];
+
+		if (B2_ID_EQUALS(contact.shapeIdA, b) ||
+		    B2_ID_EQUALS(contact.shapeIdB, b))
+			return true;
+	}
+
+	return false;
 }

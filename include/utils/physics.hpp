@@ -10,3 +10,8 @@ float shapeMass(b2ShapeId id);
 float hitReducedMass(const b2ContactHitEvent &event);
 
 b2BodyType shapeBodyType(b2ShapeId s);
+
+/*
+ * return: true if shape bodies @a and @b are touching
+ */
+bool shapeIsTouching(b2ShapeId a, b2ShapeId b);
