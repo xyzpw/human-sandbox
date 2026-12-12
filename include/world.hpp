@@ -50,6 +50,7 @@ struct WorldItem {
 struct World {
 	Rectangle background_area;
 	Texture2D background;
+	b2ShapeId ground_shape;
 
 	std::vector<WorldItem> items;
 

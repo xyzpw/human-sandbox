@@ -118,6 +118,7 @@ struct Person {
 	float heartrate;
 
 	bool is_falling = false;
+	bool is_upright = false;
 
 	void create(GameContext &context, Vector2 pos, bool flip = false);
 	void destroy();

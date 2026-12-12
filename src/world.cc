@@ -20,6 +20,21 @@ enum class ClearType {
 	corpses,
 };
 
+static bool personIsUpright(Person &person, b2ShapeId ground)
+{
+	for (auto &bp : person.body_parts) {
+		Rigidbody &rb = *bp.rigidbody;
+
+		bool touching = shapeIsTouching(rb.shape_id, ground);
+		if (touching && bp.type != BodyPartType::foot)
+			return false;
+		else if (touching)
+			return true;
+	}
+
+	return false;
+}
+
 static void worldClearItems(World &world, ClearType t)
 {
 	if (t == ClearType::all) {
@@ -102,6 +117,7 @@ void World::undoSpawn()
 void World::update(GameContext &context)
 {
 	for (auto *p : getPeople()) {
+		p->is_upright = personIsUpright(*p, ground_shape);
 		p->update(context);
 	}
 }
@@ -251,7 +267,9 @@ void World::createWorldBounds(b2WorldId world_id)
 		shape.material.restitution = 0;
 		shape.enableContactEvents = true;
 		shape.enableHitEvents = true;
-		b2CreatePolygonShape(bid, &shape, &box);
+		b2ShapeId shape_id = b2CreatePolygonShape(bid, &shape, &box);
+
+		return shape_id;
 	};
 
 	b2Vec2 points[4] = {
@@ -262,7 +280,7 @@ void World::createWorldBounds(b2WorldId world_id)
 	};
 
 	fn_wall(points[0], width, thickness);
-	fn_wall(points[1], width, thickness);
+	ground_shape = fn_wall(points[1], width, thickness);
 	fn_wall(points[2], thickness, width);
 	fn_wall(points[3], thickness, width);
 }
