@@ -16,6 +16,9 @@ void personStandUpright(Person &person)
 		    type == arm_lower || type == foot)
 			continue;
 
+		if (bp.health <= 0 || bp.broken)
+			continue;
+
 		Rigidbody &rb = *bp.rigidbody;
 
 		float angle = 0 - bodyAngle(rb.id);
