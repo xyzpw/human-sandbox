@@ -191,6 +191,13 @@ static void bodyPartCheckHit(BodyPart &bp, Person &per,
 		bp.internal_bleeding += 0.001f * dmg;
 	}
 
+	if (bp.hasBrain() && energy > 30) {
+		float p = inverseLerp(30, 150, energy);
+
+		per.setConsciousness(std::fmin(1 - p, per.consciousness));
+		per.brain_damaged |= randFloat() < p;
+	}
+
 	if (force > bp.break_force) {
 		float f = force / (2 * bp.break_force);
 		bp.stress_constraint = clamp01(bp.stress_constraint + f);
@@ -444,7 +451,7 @@ void BodyPart::loadDefaults(BodyPartType t)
 
 	switch (t) {
 	case head:
-		impact_resistance = 100;
+		impact_resistance = 80;
 		break_force = 500;
 		break_force_torque = 80;
 		texture = asset_manager.getTexture("person_head.png");
