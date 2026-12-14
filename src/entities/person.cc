@@ -189,14 +189,6 @@ static void bodyPartCheckHit(BodyPart &bp, Person &per,
 
 		bp.health -= dmg;
 		bp.internal_bleeding += 0.001f * dmg;
-
-		if (bp.hasBrain() && !per.brain_damaged) {
-			float p = powfi(bp.impact_resistance / energy, 6);
-			p = 1.f / (1 + p);
-			per.brain_damaged = randFloat() < p;
-		}
-		if (bp.hasBrain())
-			per.setConsciousness(per.consciousness - dmg);
 	}
 
 	if (force > bp.break_force) {
