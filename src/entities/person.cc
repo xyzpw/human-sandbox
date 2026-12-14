@@ -28,6 +28,19 @@ constexpr float bleeding_decay_rate = 1 / (4.5f * 60);
 constexpr float bodypart_blood = PERSON_BLOOD_VOLUME / 14;
 
 /*
+ * convert impact energy to health damage
+ */
+static float impactDamage(float energy, const BodyPart &bp)
+{
+	if (bp.hasBrain()) {
+		float dmg = hillEquation(energy, 100, 6);
+		return dmg > 0.99f ? 1 : dmg;
+	}
+
+	return energy / (2 * bp.impact_resistance);
+}
+
+/*
  * check if person should have two same body parts, i.e. one as background
  *
  * return: true if person has two same body parts
@@ -172,9 +185,9 @@ static void bodyPartCheckHit(BodyPart &bp, Person &per,
 	float force = mass * hit.approachSpeed / PHYSICS_STEP_TIME;
 
 	if (energy > bp.impact_resistance) {
-		float dmg = energy / (2 * bp.impact_resistance);
-		bp.health -= dmg;
+		float dmg = impactDamage(energy, bp);
 
+		bp.health -= dmg;
 		bp.internal_bleeding += 0.001f * dmg;
 
 		if (bp.hasBrain() && !per.brain_damaged) {
