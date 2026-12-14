@@ -18,6 +18,15 @@ static void physicsPruneRigidbodies(PhysicsManager &phys)
 	std::erase_if(phys.rigidbodies, pred);
 }
 
+static void physicsUpdateRigidbodies(PhysicsManager &phys)
+{
+	for (auto &rb : phys.rigidbodies) {
+		b2Vec2 dv = rb->getVelocity() - rb->velocity_prev;
+
+		rb->acceleration = dv / GetFrameTime();
+	}
+}
+
 void PhysicsManager::initialize()
 {
 	world_def = b2DefaultWorldDef();
@@ -40,12 +49,7 @@ void PhysicsManager::update(float dt)
 		}
 
 		contact_events = b2World_GetContactEvents(world_id);
-
-		for (auto &rb : rigidbodies) {
-			b2Vec2 dv = rb->getVelocity() - rb->velocity_prev;
-
-			rb->acceleration = dv / GetFrameTime();
-		}
+		physicsUpdateRigidbodies(*this);
 	}
 }
 
