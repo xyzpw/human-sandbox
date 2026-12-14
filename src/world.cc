@@ -20,6 +20,22 @@ enum class ClearType {
 	corpses,
 };
 
+bool WorldItem::operator==(const Rigidbody &other) const
+{
+	if (const Entity *ent = std::get_if<Entity>(&item))
+		return *ent->rigidbody == other;
+
+	if (const Person *per = std::get_if<Person>(&item)) {
+		/* return true if any body parts have @other rigidbody */
+		for (const auto &bp : per->body_parts) {
+			if (*bp.rigidbody == other)
+				return true;
+		}
+	}
+
+	return false;
+}
+
 static bool personIsUpright(Person &person, b2ShapeId ground)
 {
 	for (auto &bp : person.body_parts) {
@@ -112,6 +128,19 @@ void World::undoSpawn()
 	items.pop_back();
 
 	toast_manager.notify("undo spawn");
+}
+
+void World::deleteItem(Rigidbody *rb)
+{
+	auto pred = [&](WorldItem &it) {
+		if (it != *rb)
+			return false;
+
+		it.destroy();
+		return true;
+	};
+
+	std::erase_if(items, pred);
 }
 
 void World::update(GameContext &context)

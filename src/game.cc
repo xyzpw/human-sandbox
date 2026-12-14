@@ -212,4 +212,9 @@ void Game::handleInputInteraction(float dt)
 
 	if (IsKeyPressed(KEY_Z))
 		world.undoSpawn();
+
+	if (IsKeyPressed(KEY_BACKSPACE) && input.held_body) {
+		world.deleteItem(input.held_body);
+		input.held_body = nullptr;
+	}
 }

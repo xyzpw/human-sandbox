@@ -45,6 +45,12 @@ struct WorldItem {
 		else if (Person *per = std::get_if<Person>(&item))
 			per->destroy();
 	}
+
+	bool operator==(const Rigidbody &other) const;
+	bool operator!=(const Rigidbody &other) const
+	{
+		return !(*this == other);
+	}
 };
 
 struct World {
@@ -60,6 +66,10 @@ struct World {
 	void clearLiving();
 	void clearCorpses();
 	void undoSpawn();
+	/*
+	 * remove world item if it has specified rigidbody
+	 */
+	void deleteItem(Rigidbody *rb);
 
 	void update(GameContext &context);
 

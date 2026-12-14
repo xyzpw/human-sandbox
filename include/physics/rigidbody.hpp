@@ -73,4 +73,9 @@ struct Rigidbody {
 		ml.angularZ = val;
 		b2Body_SetMotionLocks(id, ml);
 	}
+
+	bool operator==(const Rigidbody &other) const
+	{
+		return B2_ID_EQUALS(id, other.id);
+	}
 };
