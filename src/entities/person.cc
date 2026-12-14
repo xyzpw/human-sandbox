@@ -188,7 +188,7 @@ static void bodyPartCheckHit(BodyPart &bp, Person &per,
 		float dmg = impactDamage(energy, bp);
 
 		bp.health -= dmg;
-		bp.internal_bleeding += 0.001f * dmg;
+		bp.internal_bleeding += 3e-6f * energy;
 	}
 
 	if (bp.hasBrain() && energy > 30) {
