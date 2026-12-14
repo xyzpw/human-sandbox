@@ -23,6 +23,13 @@ bool isOpenUnitInterval(float f);
  */
 float powfi(float x, int y);
 
+/*
+ * hill equation
+ * @mid: midpoint
+ * @coeff: hill coefficient
+ */
+float hillEquation(float val, float mid, float coeff);
+
 float randFloat();
 
 b2Vec2 vecToB2(Vector2 v);

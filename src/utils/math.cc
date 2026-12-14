@@ -38,6 +38,15 @@ float powfi(float x, int y)
 	return ret;
 }
 
+float hillEquation(float val, float mid, float coeff)
+{
+	int coeff_int = coeff;
+	if (FloatEquals(coeff, coeff_int))
+		return 1 / (1 + powfi(mid / val, coeff_int));
+
+	return 1 / (1 + std::powf(mid / val, coeff));
+}
+
 float randFloat()
 {
 	return 1e-6f * GetRandomValue(0, 1e+6f);
