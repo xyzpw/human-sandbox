@@ -25,4 +25,6 @@ $ ./sandbox
 - pause time: `SPACE`
 - rotate: `A` or `D` (hold `SHIFT` to increase or `CTRL` to decrease speed)
 - open/close sidebar: `TAB`
+- delete held item: `BACKSPACE`
+- inspect held item: `I`
 - show fps: `` ` ``
