@@ -18,8 +18,13 @@ constexpr Vector2 BACKGROUND_AREA_SIZE = {
 
 struct WorldItem {
 	std::variant<Entity, Person> item;
+	inline static int latest_id = -1;
+	int id = -1;
 
-	WorldItem(const std::variant<Entity, Person> &it) : item(it) {}
+	WorldItem(const std::variant<Entity, Person> &it) : item(it)
+	{
+		id = ++latest_id;
+	}
 
 	template<typename T>
 	bool isType() const
