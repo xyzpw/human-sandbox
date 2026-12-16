@@ -1,4 +1,5 @@
 #include "utils/physics.hpp"
+#include "utils/math.hpp"
 #include <box2d/box2d.h>
 #include <vector>
 
@@ -46,4 +47,21 @@ bool shapeIsTouching(b2ShapeId a, b2ShapeId b)
 	}
 
 	return false;
+}
+
+b2Vec2 centerOfMass(const std::vector<b2BodyId> &bodies)
+{
+	b2Vec2 ret = {};
+	float mass = 0;
+
+	for (const auto &id : bodies) {
+		b2Vec2 pos = b2Body_GetPosition(id);
+		float m = b2Body_GetMass(id);
+
+		mass += m;
+		ret = ret + pos * m;
+	}
+
+	ret = ret / mass;
+	return ret;
 }

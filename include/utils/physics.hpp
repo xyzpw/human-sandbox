@@ -1,6 +1,7 @@
 #pragma once
 
 #include <box2d/box2d.h>
+#include <vector>
 
 float bodyAngle(b2BodyId body);
 float shapeMass(b2ShapeId id);
@@ -15,3 +16,5 @@ b2BodyType shapeBodyType(b2ShapeId s);
  * return: true if shape bodies @a and @b are touching
  */
 bool shapeIsTouching(b2ShapeId a, b2ShapeId b);
+
+b2Vec2 centerOfMass(const std::vector<b2BodyId> &bodies);
