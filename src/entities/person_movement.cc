@@ -6,9 +6,39 @@
 #include "utils/math.hpp"
 #include "utils/physics.hpp"
 
+static float personStandingPointX(Person &per)
+{
+	const BodyPart *a = per.getBodyPart(BodyPartType::foot, true);
+	const BodyPart *b = per.getBodyPart(BodyPartType::foot, false);
+
+	float x = a->rigidbody->getPosition().x;
+	x += b->rigidbody->getPosition().x;
+	x *= 0.5f;
+	return x;
+}
+
+static b2Vec2 personCenterOfMass(Person &per)
+{
+	std::vector<b2BodyId> vec;
+	vec.reserve(per.body_parts.size());
+
+	for (auto &bp : per.body_parts) {
+		vec.push_back(bp.rigidbody->id);
+	}
+
+	return centerOfMass(vec);
+}
+
 void personStandUpright(Person &person)
 {
 	using enum BodyPartType;
+
+	b2Vec2 center = personCenterOfMass(person);
+	float root_x = personStandingPointX(person);
+
+	float root_offset_x = root_x - center.x;
+	if (std::fabsf(root_offset_x) > 0.5f)
+		return;
 
 	for (auto &bp : person.body_parts) {
 		BodyPartType type = bp.type;
