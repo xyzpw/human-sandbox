@@ -307,7 +307,7 @@ static void personCheckAcceleration(Person &per)
 {
 	BodyPart &head = per.body_parts[0];
 
-	if (per.isBraindead()) {
+	if (!per.isBraindead()) {
 		float acc_sq = b2LengthSquared(head.rigidbody->acceleration);
 
 		if (acc_sq > loc_accel_sq) {
