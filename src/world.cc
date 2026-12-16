@@ -242,6 +242,16 @@ std::vector<Person *> World::getPeople()
 	return result;
 }
 
+int World::getRigidbodyItemId(Rigidbody *rb)
+{
+	for (auto &it : items) {
+		if (it == *rb)
+			return it.id;
+	}
+
+	return -1;
+}
+
 void World::drawForeground() const
 {
 	auto fn = [&](const Entity &e) {

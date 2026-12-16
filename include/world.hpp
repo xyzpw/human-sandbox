@@ -87,6 +87,7 @@ struct World {
 
 	std::vector<Entity *> getEntities();
 	std::vector<Person *> getPeople();
+	int getRigidbodyItemId(Rigidbody *rb);
 
 	/*
 	 * return: where the camera target should be at start
