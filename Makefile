@@ -1,7 +1,7 @@
 GXX = g++
 TARGET = sandbox
 
-CXXFLAGS = -fsanitize=address -Wall -std=c++20 -Iinclude
+CXXFLAGS = -fsanitize=address -O2 -Wall -std=c++20 -Iinclude
 LDFLAGS = -lraylib -lbox2d
 
 SRC = $(shell find . -type f -name '*.cc')
