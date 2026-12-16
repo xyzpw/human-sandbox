@@ -146,8 +146,9 @@ static void bodyPartSetLayers(BodyPart &bp)
 		ex |= COLLISION_CENTER;
 		break;
 	default:
-		break;
+		return;
 	}
+
 	bp.rigidbody->setCollisionCategory(cat);
 	bp.rigidbody->setCollisionMask(COLLISION_ALL & ~ex);
 }
