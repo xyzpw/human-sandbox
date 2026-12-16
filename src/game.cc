@@ -80,6 +80,7 @@ void Game::update(float dt)
 	world.update(context);
 	physics.update(dt);
 	context.camera_shaker.update(context.camera, dt);
+	context.inspector.update(world);
 	toast_manager.update(dt);
 	UpdateMusicStream(asset_manager.getMusic(MUSIC_AMBIENCE_NAME));
 
@@ -113,6 +114,8 @@ void Game::drawOverlay() const
 		selection.draw(GetMousePosition(), context.camera.zoom);
 	if (!toast_manager.notifications.empty())
 		toast_manager.drawOverlay();
+	if (context.inspector.is_open)
+		context.inspector.draw();
 
 	sidebar.draw();
 
@@ -216,5 +219,12 @@ void Game::handleInputInteraction(float dt)
 	if (IsKeyPressed(KEY_BACKSPACE) && input.held_body) {
 		world.deleteItem(input.held_body);
 		input.held_body = nullptr;
+	}
+
+	if (IsKeyPressed(KEY_I)) {
+		if (input.held_body)
+			context.inspector.inspect(world, input.held_body);
+		else
+			context.inspector.close();
 	}
 }
