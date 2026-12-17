@@ -22,6 +22,8 @@ constexpr float loc_accel_sq = 89 * 89;
 constexpr float accel_loc_rate = 0.11f * (1 - PERSON_CONSCIOUS_THRESHOLD);
 // loss of consciousness rate when there is no heartbeat
 constexpr float heart_loc_rate = 0.125f * (1 - PERSON_CONSCIOUS_THRESHOLD);
+// rate at which consciousness is regained
+constexpr float loc_recover_rate = 0.2f * PERSON_CONSCIOUS_THRESHOLD;
 // rate of decay in bleeding rate
 constexpr float bleeding_decay_rate = 1 / (4.5f * 60);
 // blood volume per body part
@@ -362,7 +364,7 @@ static void personUpdateConsciousness(Person &per)
 	if (!braindead && heart && per.consciousness < 1) {
 		const BodyPart &head = per.body_parts[0];
 
-		float f = 0.172f * head.health * GetFrameTime();
+		float f = loc_recover_rate * head.health * GetFrameTime();
 		per.setConsciousness(per.consciousness + f);
 	}
 
