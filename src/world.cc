@@ -83,6 +83,7 @@ static float spawnableDensity(SpawnableType t)
 	case SpawnableType::person: density = PERSON_DENSITY; break;
 	case SpawnableType::cube_metal: density = 2700; break;
 	case SpawnableType::knife: density = 10; break;
+	case SpawnableType::brick: density = 100; break;
 	default: break;
 	}
 	return density;

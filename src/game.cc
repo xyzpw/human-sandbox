@@ -10,6 +10,11 @@
 #include "utils/raylib.hpp"
 #include "effects.hpp"
 
+static void createExtraTextures()
+{
+	asset_manager.createTexture("brick", 10, 5, {169, 95, 70, 255});
+}
+
 static void drawFlagDetailed(const World &world, Camera2D cam)
 {
 	static auto fn_col = [](float hp) {
@@ -37,6 +42,7 @@ void Game::initialize()
 	PhysicsManager &physics = context.physics;
 
 	asset_manager.load();
+	createExtraTextures();
 	physics.initialize();
 	world.initialize(physics.world_id);
 	world.clearItems();
