@@ -48,3 +48,14 @@ void AssetManager::unload()
 
 	loaded = false;
 }
+
+Texture2D AssetManager::createTexture(const std::string &name,
+				      int width, int height, Color col)
+{
+	Image img = GenImageColor(width, height, col);
+	Texture2D tex = LoadTextureFromImage(img);
+
+	textures[name] = tex;
+	UnloadImage(img);
+	return tex;
+}

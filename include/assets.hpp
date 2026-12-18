@@ -11,6 +11,12 @@ struct AssetManager {
 	bool loaded = false;
 
 	/*
+	 * create a texture from a generated image
+	 */
+	Texture2D createTexture(const std::string &name,
+				int width, int height, Color col);
+
+	/*
 	 * @filename: name of file excluding directory path
 	 *
 	 * return: texture of specified file name
