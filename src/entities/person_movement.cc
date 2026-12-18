@@ -64,7 +64,7 @@ void personStandUpright(Person &person)
 
 void personAnimateFalling(Person &p)
 {
-	BodyPart &head = p.body_parts[0];
+	BodyPart &head = p.getHead();
 	float speed_y = std::fabs(head.rigidbody->getVelocity().y);
 
 	for (auto &bp : p.body_parts) {

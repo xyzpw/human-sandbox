@@ -308,7 +308,7 @@ static void bodyPartUpdateBleeding(BodyPart &bp)
 
 static void personCheckAcceleration(Person &per)
 {
-	BodyPart &head = per.body_parts[0];
+	BodyPart &head = per.getHead();
 
 	if (!per.isBraindead()) {
 		float acc_sq = b2LengthSquared(head.rigidbody->acceleration);
@@ -332,7 +332,7 @@ static void personUpdateFalling(Person &per)
 		return;
 	}
 
-	BodyPart &head = per.body_parts[0];
+	BodyPart &head = per.getHead();
 	b2Vec2 head_vel = head.rigidbody->getVelocity();
 	float speed_y = std::fabs(head_vel.y);
 
@@ -358,12 +358,11 @@ static void personUpdateConsciousness(Person &per)
 {
 	using enum PoseType;
 
+	const BodyPart &head = per.getHead();
 	bool heart = per.hasHeartbeat();
 	bool braindead = per.isBraindead();
 
 	if (!braindead && heart && per.consciousness < 1) {
-		const BodyPart &head = per.body_parts[0];
-
 		float f = loc_recover_rate * head.health * GetFrameTime();
 		per.setConsciousness(per.consciousness + f);
 	}

@@ -161,4 +161,5 @@ struct Person {
 		}
 		return nullptr;
 	}
+	BodyPart &getHead() { return body_parts[0]; }
 };
