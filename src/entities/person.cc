@@ -15,6 +15,7 @@
 #include "context.hpp"
 #include "physics/joint.hpp"
 #include "physics/manager.hpp"
+#include "components/container.hpp"
 
 // squared acceleration at which loss of consciousness occurs
 constexpr float loc_accel_sq = 89 * 89;
@@ -299,11 +300,42 @@ static void bodyPartUpdateBleeding(BodyPart &bp)
 	if (bp.internal_bleeding < 1e-6f)
 		bp.internal_bleeding = 0;
 
-	bp.blood_volume -= 0.5f * (internal_prev + bp.internal_bleeding) * dt;
-	bp.blood_volume = std::fmax(bp.blood_volume, 0);
+	bp.blood.volume -= 0.5f * (internal_prev + bp.internal_bleeding) * dt;
+	bp.blood.volume = Clamp(bp.blood.volume, 0, bp.blood.volume_max);
 
-	if (bp.blood_volume < blood_vital && bp.health > 0)
+	if (bp.blood.volume < blood_vital && bp.health > 0)
 		bp.health = 0;
+}
+
+static void personUpdateCirculation(Person &per)
+{
+	auto connect = [&](int a_index, int b_index) {
+		BodyPart &a = per.body_parts[a_index];
+		BodyPart &b = per.body_parts[b_index];
+		containerUpdateEqualize(a.blood, b.blood);
+	};
+
+	// top torso to head
+	connect(1, 0);
+	// top torso to middle torso
+	connect(1, 2);
+	// middle torso to lower torso
+	connect(2, 3);
+	// top torso to upper arms
+	connect(1, 4);
+	connect(1, 5);
+	// upper arm to lower arm
+	connect(4, 6);
+	connect(5, 7);
+	// lower torso to upper leg
+	connect(3, 8);
+	connect(3, 9);
+	// upper leg to lower leg
+	connect(8, 10);
+	connect(9, 11);
+	// lower leg to foot
+	connect(10, 12);
+	connect(11, 13);
 }
 
 static void personCheckAcceleration(Person &per)
@@ -389,7 +421,7 @@ static void personUpdateHeartrate(Person &per)
 
 	float rate = 0;
 	for (auto &bp : per.body_parts) {
-		rate += bp.blood_volume;
+		rate += bp.blood.volume;
 	}
 	rate = PERSON_BLOOD_VOLUME / rate * heart_baseline;
 
@@ -450,6 +482,9 @@ void BodyPart::loadDefaults(BodyPartType t)
 	tint = PERSON_TINT;
 	health = 1;
 	bone_integrity = 1;
+	blood.volume_max = bodypart_blood;
+	blood.transfer_rate = PERSON_BLOOD_VOLUME / 60;
+	blood.refill();
 
 	switch (t) {
 	case head:
@@ -536,7 +571,6 @@ void Person::create(GameContext &context, Vector2 pos, bool flip)
 	for (int i = 0; i < size; i++) {
 		BodyPartType type = (BodyPartType)i;
 		BodyPart bp{.type = type, .background = true};
-		bp.blood_volume = bodypart_blood;
 
 		bp.loadDefaults(type);
 		bp.flip = flip;
@@ -645,6 +679,7 @@ void Person::update(GameContext &context)
 	}
 
 	personUpdateHeartrate(*this);
+	personUpdateCirculation(*this);
 	personUpdateFalling(*this);
 	personUpdateBodyDamage(*this, context);
 	personUpdateConsciousness(*this);
