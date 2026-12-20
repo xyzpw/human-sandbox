@@ -33,6 +33,7 @@ enum CollisionCategory : uint16_t {
 	COLLISION_ARM_FG     = 0x0004,
 	COLLISION_LEG_BG     = 0x0008,
 	COLLISION_LEG_FG     = 0x0010,
+	COLLISION_STABBING   = 0x0020,
 };
 
 enum ViewFlags : uint16_t {

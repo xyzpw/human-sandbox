@@ -2,6 +2,7 @@
 #include <raylib.h>
 #include <box2d/box2d.h>
 #include "constants.hpp"
+#include "common/types.hpp"
 #include "utils/raylib.hpp"
 #include "utils/physics.hpp"
 #include "physics/rigidbody.hpp"
@@ -26,6 +27,7 @@ void entityAddKnife(Entity &ent, Vector2 blade_size)
 	b2Polygon blade_poly = vecMakeOffsetBox(blade_area,
 						blade_offset, rot);
 	b2ShapeDef blade_def = rb.shape_def;
+	blade_def.filter.categoryBits |= COLLISION_STABBING;
 	b2CreatePolygonShape(rb.id, &blade_def, &blade_poly);
 
 	b2Body_UpdateMassFromShapes(rb.id);
