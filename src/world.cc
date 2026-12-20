@@ -13,6 +13,7 @@
 #include "context.hpp"
 #include "constants.hpp"
 #include "common/names.hpp"
+#include "entities/knife.hpp"
 
 enum class ClearType {
 	all,
@@ -169,6 +170,10 @@ void World::spawnItem(GameContext &context, const Spawnable &s,
 	Vector2 area = textureSize(ent.texture) * PIXEL_TO_METER;
 	float density = spawnableDensity(s.type);
 	ent.rigidbody = phys.createRigidbody(position, area, density, flip);
+
+	if (s.type == SpawnableType::knife)
+		entityAddKnife(ent, {6.f, 2.f});
+
 	items.emplace_back(ent);
 
 	toast_manager.notify("spawn {}", s.name);
