@@ -17,4 +17,6 @@ b2BodyType shapeBodyType(b2ShapeId s);
  */
 bool shapeIsTouching(b2ShapeId a, b2ShapeId b);
 
+b2Polygon vecMakeOffsetBox(b2Vec2 size, b2Vec2 offset, b2Rot rot);
+
 b2Vec2 centerOfMass(const std::vector<b2BodyId> &bodies);

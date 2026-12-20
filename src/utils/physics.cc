@@ -49,6 +49,14 @@ bool shapeIsTouching(b2ShapeId a, b2ShapeId b)
 	return false;
 }
 
+b2Polygon vecMakeOffsetBox(b2Vec2 size, b2Vec2 center, b2Rot rot)
+{
+	float hw = 0.5f * size.x;
+	float hh = 0.5f * size.y;
+	b2Polygon poly = b2MakeOffsetBox(hw, hh, center, rot);
+	return poly;
+}
+
 b2Vec2 centerOfMass(const std::vector<b2BodyId> &bodies)
 {
 	b2Vec2 ret = {};
