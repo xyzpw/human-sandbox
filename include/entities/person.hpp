@@ -57,6 +57,7 @@ struct BodyPart : Entity {
 	float health;
 	Container blood;
 	float internal_bleeding = 0;
+	float bleeding = 0;
 	float bone_integrity;
 	float stress_torque;
 	float stress_constraint;

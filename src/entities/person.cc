@@ -285,7 +285,7 @@ static void bodyPartUpdateStress(BodyPart &bp, Camera2D cam)
 
 static void bodyPartUpdateBleeding(BodyPart &bp)
 {
-	if (bp.internal_bleeding == 0)
+	if (bp.internal_bleeding == 0 && bp.bleeding == 0)
 		return;
 
 	static const float blood_vital = 0.6f * bodypart_blood;
@@ -293,14 +293,20 @@ static void bodyPartUpdateBleeding(BodyPart &bp)
 	float dt = GetFrameTime();
 	float decay = bleeding_decay_rate * dt;
 	float internal_prev = bp.internal_bleeding;
+	float prev = bp.bleeding;
 
 	bp.internal_bleeding -= bp.internal_bleeding * decay;
-	bp.internal_bleeding = std::fmax(bp.internal_bleeding, 0);
+	bp.internal_bleeding = std::fmaxf(bp.internal_bleeding, 0);
+	bp.bleeding -= bp.bleeding * decay;
+	bp.bleeding = std::fmaxf(bp.bleeding, 0);
 
 	if (bp.internal_bleeding < 1e-6f)
 		bp.internal_bleeding = 0;
+	if (bp.bleeding < 1e-6f)
+		bp.bleeding = 0;
 
 	bp.blood.volume -= 0.5f * (internal_prev + bp.internal_bleeding) * dt;
+	bp.blood.volume -= 0.5f * (prev + bp.bleeding) * dt;
 	bp.blood.volume = Clamp(bp.blood.volume, 0, bp.blood.volume_max);
 
 	if (bp.blood.volume < blood_vital && bp.health > 0)
