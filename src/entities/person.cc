@@ -173,6 +173,26 @@ static float poseBodyPartHertz(PoseType p, BodyPartType bp)
 		return conf.leg_frequency;
 }
 
+static bool shapeIsStabbing(b2ShapeId val)
+{
+	b2Filter filt = b2Shape_GetFilter(val);
+	return filt.categoryBits & COLLISION_STABBING;
+}
+
+static void bodyPartCheckStab(BodyPart &bp, const b2ContactHitEvent &hit)
+{
+	Rigidbody &rb = *bp.rigidbody;
+	b2ShapeId other = getHitOtherShape(rb.shape_id, hit);
+	if (!b2Shape_IsValid(other) || !shapeIsStabbing(other))
+		return;
+
+	float mass = hitReducedMass(hit);
+	float energy = 0.5f * mass * hit.approachSpeed * hit.approachSpeed;
+
+	if (energy > 3)
+		bp.bleeding += 0.004f;
+}
+
 static void bodyPartCheckHit(BodyPart &bp, Person &per,
 			     const b2ContactHitEvent &hit)
 {
@@ -216,6 +236,7 @@ static void bodyPartCheckHitEvents(BodyPart &bp, Person &per,
 {
 	for (int i = 0; i < events.hitCount; ++i) {
 		bodyPartCheckHit(bp, per, events.hitEvents[i]);
+		bodyPartCheckStab(bp, events.hitEvents[i]);
 	}
 }
 
