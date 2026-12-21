@@ -480,8 +480,7 @@ static void personUpdateBodyDamage(Person &per, const GameContext &cont)
 		bodyPartUpdateBleeding(bp);
 
 		if (heart_stopped) {
-			float f = 1.f / (bp.hasBrain() ? 15 : 300);
-			bp.health -= f * GetFrameTime();
+			bp.health -= (1.f / 300) * GetFrameTime();
 		}
 
 		if (per.isBraindead())
