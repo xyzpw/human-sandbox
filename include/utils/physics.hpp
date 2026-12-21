@@ -19,4 +19,12 @@ bool shapeIsTouching(b2ShapeId a, b2ShapeId b);
 
 b2Polygon vecMakeOffsetBox(b2Vec2 size, b2Vec2 offset, b2Rot rot);
 
+/*
+ * get the shape that is not equal to @current
+ * @hit: hit event with @current shape
+ *
+ * If @current is not in @hit, the return will be invalid.
+ */
+b2ShapeId getHitOtherShape(b2ShapeId current, const b2ContactHitEvent &hit);
+
 b2Vec2 centerOfMass(const std::vector<b2BodyId> &bodies);

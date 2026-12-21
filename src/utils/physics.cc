@@ -57,6 +57,16 @@ b2Polygon vecMakeOffsetBox(b2Vec2 size, b2Vec2 center, b2Rot rot)
 	return poly;
 }
 
+b2ShapeId getHitOtherShape(b2ShapeId current, const b2ContactHitEvent &hit)
+{
+	if (B2_ID_EQUALS(current, hit.shapeIdA))
+		return hit.shapeIdB;
+	if (B2_ID_EQUALS(current, hit.shapeIdB))
+		return hit.shapeIdA;
+
+	return b2_nullShapeId;
+}
+
 b2Vec2 centerOfMass(const std::vector<b2BodyId> &bodies)
 {
 	b2Vec2 ret = {};
