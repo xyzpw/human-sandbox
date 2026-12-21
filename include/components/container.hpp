@@ -13,6 +13,7 @@ struct Container {
 	void update();
 
 	bool isFull() const { return FloatEquals(volume, volume_max); }
+	float volumeFrac() const { return volume / volume_max; }
 };
 
 void containerUpdateEqualize(Container &src, Container &dst);
