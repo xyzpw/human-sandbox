@@ -102,7 +102,7 @@ void Inspector::update(World &world)
 
 		float blood = 0;
 		for (auto &bp : per->body_parts) {
-			blood += bp.blood_volume;
+			blood += bp.blood.volume;
 		}
 
 		stream << TextFormat("\nheartrate: %.0f", per->heartrate);
