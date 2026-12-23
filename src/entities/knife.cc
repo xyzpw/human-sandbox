@@ -31,5 +31,5 @@ void entityAddKnife(Entity &ent, Vector2 blade_size)
 	b2CreatePolygonShape(rb.id, &blade_def, &blade_poly);
 
 	b2Body_UpdateMassFromShapes(rb.id);
-	b2Body_SetSafetyFactor(rb.id, 0.01f);
+	b2Body_SetBullet(rb.id, true);
 }
