@@ -7,14 +7,12 @@
 #include "entity.hpp"
 #include "common/types.hpp"
 #include "physics/joint.hpp"
-#include "constants.hpp"
 #include "components/container.hpp"
 
 struct GameContext;
 
 constexpr Color PERSON_TINT = {190, 190, 190, 255};
-constexpr float PERSON_DENSITY = 70.f /
-	(11 * 89 * PIXEL_TO_METER * PIXEL_TO_METER);
+constexpr float PERSON_DENSITY = 70.f / 0.4876f;
 constexpr float PERSON_CONSCIOUS_THRESHOLD = 0.5f;
 constexpr float	PERSON_BLOOD_VOLUME = 5.6f;
 
