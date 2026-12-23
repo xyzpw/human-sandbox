@@ -80,13 +80,13 @@ void personAnimateFalling(Person &p)
 
 		if (torso) {
 			rad = PI;
-			influence = clamp01(1.5f * speed_y);
+			influence = inverseLerp(3, 7, speed_y);
 		} else if (arm) {
 			rad = speed_y < 14 ? 1.2f : (dist == 2 ? -1.5f : 1);
 			influence = inverseLerp(3, 7, speed_y);
 		} else {
-			rad = dist == 4 ? 1.5f : -1;
-			influence = clamp01(speed_y);
+			rad = dist == 4 ? 0.5f : -1;
+			influence = 1;
 		}
 
 		bp.influenceMotorSpeed(rad, influence);
