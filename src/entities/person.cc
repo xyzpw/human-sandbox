@@ -443,9 +443,6 @@ static void personUpdateHeartrate(Person &per)
 		return;
 	}
 
-	if (per.isBraindead())
-		return;
-
 	float rate = 0;
 	for (auto &bp : per.body_parts) {
 		rate += bp.blood.volume;
