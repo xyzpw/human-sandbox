@@ -421,6 +421,9 @@ static void personUpdateConsciousness(Person &per)
 	bool heart = per.hasHeartbeat();
 	bool braindead = per.isBraindead();
 
+	if (braindead && per.consciousness > 0)
+		per.setConsciousness(0);
+
 	if (!braindead && heart && per.consciousness < 1) {
 		float f = loc_recover_rate * head.health * GetFrameTime();
 		per.setConsciousness(per.consciousness + f);
