@@ -9,4 +9,5 @@ struct Spawnable {
 	std::string name;
 	std::string texture_name;
 	Color tint;
+	bool bullet = false;
 };

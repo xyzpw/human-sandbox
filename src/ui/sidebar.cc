@@ -11,6 +11,7 @@ static Spawnable createSpawnable(SpawnableType t)
 	using enum SpawnableType;
 
 	Spawnable result{.type = t};
+
 	switch (t) {
 	case person:
 		result.name = "Person";
@@ -26,15 +27,18 @@ static Spawnable createSpawnable(SpawnableType t)
 		result.name = "Knife";
 		result.texture_name = "knife.png";
 		result.tint = {208, 208, 208, 255};
+		result.bullet = true;
 		break;
 	case brick:
 		result.name = "Brick";
 		result.texture_name = "brick";
 		result.tint = WHITE;
+		result.bullet = true;
 		break;
 	default:
 		break;
 	}
+
 	return result;
 }
 
