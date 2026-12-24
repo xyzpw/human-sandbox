@@ -90,6 +90,27 @@ static float spawnableDensity(SpawnableType t)
 	return density;
 }
 
+static Entity createEntity(const Spawnable &sp, Vector2 pos,
+			   PhysicsManager &phys, bool flip)
+{
+	Entity ent = {
+		.texture = asset_manager.getTexture(sp.texture_name),
+		.tint = sp.tint,
+		.flip = flip,
+	};
+
+	Vector2 area = PIXEL_TO_METER * textureSize(ent.texture);
+	float density = spawnableDensity(sp.type);
+
+	ent.rigidbody = phys.createRigidbody(pos, area, density, flip);
+	b2Body_SetBullet(ent.rigidbody->id, sp.bullet);
+
+	if (sp.type == SpawnableType::knife)
+		entityAddKnife(ent, {6.f, 2.f});
+
+	return ent;
+}
+
 void World::initialize(b2WorldId world_id)
 {
 	background = asset_manager.getTexture(WORLD_BACKGROUND_CELL_NAME);
@@ -163,17 +184,7 @@ void World::spawnItem(GameContext &context, const Spawnable &s,
 		return;
 	}
 
-	Entity ent = {
-		.texture = asset_manager.getTexture(s.texture_name),
-		.tint = s.tint,
-	};
-	Vector2 area = textureSize(ent.texture) * PIXEL_TO_METER;
-	float density = spawnableDensity(s.type);
-	ent.rigidbody = phys.createRigidbody(position, area, density, flip);
-
-	if (s.type == SpawnableType::knife)
-		entityAddKnife(ent, {6.f, 2.f});
-
+	Entity ent = createEntity(s, position, phys, flip);
 	items.emplace_back(ent);
 
 	toast_manager.notify("spawn {}", s.name);
