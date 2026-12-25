@@ -215,8 +215,8 @@ static void bodyPartCheckHit(BodyPart &bp, Person &per,
 		bp.internal_bleeding += 3e-6f * energy;
 	}
 
-	if (bp.hasBrain() && energy > 30) {
-		float p = inverseLerp(30, 150, energy);
+	if (bp.hasBrain() && energy > 22) {
+		float p = inverseLerp(22, 150, energy);
 
 		per.setConsciousness(std::fmin(1 - p, per.consciousness));
 		per.brain_damaged |= randFloat() < p;
