@@ -429,6 +429,13 @@ static void personUpdateConsciousness(Person &per)
 		per.setConsciousness(per.consciousness + f);
 	}
 
+	if (!braindead && !head.blood.isFull()) {
+		float frac = head.blood.volumeFrac();
+		float f = 1 - inverseLerp(0.5f, 0.32f, frac);
+		if (f < per.consciousness)
+			per.setConsciousness(f);
+	}
+
 	if (!heart && per.consciousness > 0) {
 		float f = heart_loc_rate * GetFrameTime();
 		per.setConsciousness(per.consciousness - f);
