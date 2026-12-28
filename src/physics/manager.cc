@@ -30,7 +30,7 @@ static void physicsUpdateRigidbodies(PhysicsManager &phys)
 void PhysicsManager::initialize()
 {
 	world_def = b2DefaultWorldDef();
-	world_def.gravity = vecToB2(GRAVITY * PIXEL_TO_METER);
+	world_def.gravity = GRAVITY;
 	world_id = b2CreateWorld(&world_def);
 
 	ground_def = b2DefaultBodyDef();
