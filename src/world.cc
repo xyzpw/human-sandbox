@@ -14,6 +14,7 @@
 #include "constants.hpp"
 #include "common/names.hpp"
 #include "entities/knife.hpp"
+#include "effects/blood.hpp"
 
 enum class ClearType {
 	all,
@@ -52,6 +53,15 @@ static bool personIsUpright(Person &person, b2ShapeId ground)
 	return false;
 }
 
+static void bodyPartDrawBleeding(const BodyPart &bp)
+{
+	for (auto &src : bp.bleeding_sources) {
+		for (auto &p : src.particles) {
+			drawBloodParticle(p);
+		}
+	}
+}
+
 static void worldClearItems(World &world, ClearType t)
 {
 	if (t == ClearType::all) {
@@ -75,6 +85,20 @@ static void worldClearItems(World &world, ClearType t)
 	};
 
 	std::erase_if(world.items, pred);
+}
+
+static void personValidateBloodParticles(Person &per, World &w)
+{
+	/* return true if point overlaps world ground shape */
+	auto ground_pred = [&](BloodParticle p) {
+		return b2Shape_TestPoint(w.ground_shape, p.point);
+	};
+
+	for (auto &bp : per.body_parts) {
+		for (auto &src : bp.bleeding_sources) {
+			std::erase_if(src.particles, ground_pred);
+		}
+	}
 }
 
 static float spawnableDensity(SpawnableType t)
@@ -171,6 +195,7 @@ void World::update(GameContext &context)
 	for (auto *p : getPeople()) {
 		p->is_upright = personIsUpright(*p, ground_shape);
 		p->update(context);
+		personValidateBloodParticles(*p, *this);
 	}
 }
 
@@ -284,6 +309,7 @@ void World::drawForeground() const
 		if (const Person *p = it.get_if<Person>()) {
 			for (const auto &bp : p->body_parts) {
 				fn(bp);
+				bodyPartDrawBleeding(bp);
 			}
 			continue;
 		}
