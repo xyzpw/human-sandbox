@@ -16,6 +16,7 @@
 #include "physics/joint.hpp"
 #include "physics/manager.hpp"
 #include "components/container.hpp"
+#include "effects/blood.hpp"
 
 // squared acceleration at which loss of consciousness occurs
 constexpr float loc_accel_sq = 89 * 89;
@@ -188,9 +189,21 @@ static void bodyPartCheckStab(BodyPart &bp, const b2ContactHitEvent &hit)
 
 	float mass = hitReducedMass(hit);
 	float energy = 0.5f * mass * hit.approachSpeed * hit.approachSpeed;
+	b2Vec2 pos_local = hit.point - rb.getPosition();
 
-	if (energy > 3)
-		bp.bleeding += 0.004f;
+	if (energy > 3) {
+		float bleed = 0.004f;
+		b2Vec2 dir = b2Normalize(pos_local);
+
+		BodyPartBleedSource src = {
+			.position_local = pos_local,
+			.direction = dir,
+			.rate = bleed,
+		};
+
+		bp.bleeding += bleed;
+		bp.bleeding_sources.push_back(src);
+	}
 }
 
 static void bodyPartCheckHit(BodyPart &bp, Person &per,
@@ -505,6 +518,43 @@ static void personUpdateBodyDamage(Person &per, const GameContext &cont)
 	personCheckAcceleration(per);
 }
 
+static void personUpdateBloodParticles(Person &per, const PhysicsManager &phys)
+{
+	float dt = GetFrameTime();
+
+	auto blood_accum = [&](BodyPartBleedSource &src, BodyPart &bp) {
+		src.accumulated += src.rate * dt;
+		if (src.accumulated < 0.001f)
+			return;
+
+		Rigidbody &rb = *bp.rigidbody;
+		b2Rot rot = rb.getRotation();
+		b2Vec2 dir = b2RotateVector(rot, src.direction);
+
+		BloodParticle pe = {
+			.point = rb.getWorldPoint(src.position_local),
+			.velocity = dir * src.speed,
+			.radius = PIXEL_TO_METER * 0.25f,
+		};
+		src.particles.push_back(pe);
+		src.accumulated = 0;
+	};
+
+	for (auto &bp : per.body_parts) {
+		for (auto &src : bp.bleeding_sources) {
+			for (auto &p : src.particles) {
+				p.velocity += GRAVITY * dt;
+				if (p.velocity.y < -6)
+					p.velocity.y = -6;
+				p.point += p.velocity * dt;
+			}
+
+			if (!bp.blood.isEmpty())
+				blood_accum(src, bp);
+		}
+	}
+}
+
 void BodyPart::loadDefaults(BodyPartType t)
 {
 	using enum BodyPartType;
@@ -714,6 +764,7 @@ void Person::update(GameContext &context)
 	personUpdateFalling(*this);
 	personUpdateBodyDamage(*this, context);
 	personUpdateConsciousness(*this);
+	personUpdateBloodParticles(*this, context.physics);
 }
 
 void Person::setPose(PoseType p)
