@@ -8,6 +8,7 @@
 #include "common/types.hpp"
 #include "physics/joint.hpp"
 #include "components/container.hpp"
+#include "effects/blood.hpp"
 
 struct GameContext;
 
@@ -41,6 +42,15 @@ constexpr PoseConfig pose_configs[(int)PoseType::_count] = {
 	},
 };
 
+struct BodyPartBleedSource {
+	b2Vec2 position_local;
+	b2Vec2 direction;
+	float speed = 0;
+	float rate;
+	std::vector<BloodParticle> particles;
+	float accumulated = 0;
+};
+
 struct BodyPart : Entity {
 	BodyPartType type;
 	JointRev joint;
@@ -59,6 +69,7 @@ struct BodyPart : Entity {
 	float bone_integrity;
 	float stress_torque;
 	float stress_constraint;
+	std::vector<BodyPartBleedSource> bleeding_sources;
 
 	bool broken = false;
 
