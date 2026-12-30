@@ -28,6 +28,13 @@ struct Rigidbody {
 	b2Vec2 getVelocity() const { return b2Body_GetLinearVelocity(id); }
 	b2Rot getRotation() const { return b2Body_GetRotation(id); }
 	float getMass() const { return b2Body_GetMass(id); }
+	/*
+	 * get world point given local point
+	 */
+	b2Vec2 getWorldPoint(b2Vec2 val) const
+	{
+		return b2Body_GetWorldPoint(id, val);
+	}
 
 	void setTransform(b2Vec2 vec, b2Rot rot)
 	{
