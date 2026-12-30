@@ -332,6 +332,12 @@ static void bodyPartUpdateBleeding(BodyPart &bp)
 	bp.bleeding -= bp.bleeding * decay;
 	bp.bleeding = std::fmaxf(bp.bleeding, 0);
 
+	/* reduce rate in bleeding sources */
+	for (auto &src : bp.bleeding_sources) {
+		src.rate -= src.rate * decay;
+		src.rate = std::fmaxf(src.rate, 0);
+	}
+
 	if (bp.internal_bleeding < 1e-6f)
 		bp.internal_bleeding = 0;
 	if (bp.bleeding < 1e-6f)
