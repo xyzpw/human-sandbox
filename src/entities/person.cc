@@ -542,7 +542,7 @@ static void personUpdateBloodParticles(Person &per, const PhysicsManager &phys)
 		BloodParticle pe = {
 			.point = rb.getWorldPoint(src.position_local),
 			.velocity = dir * src.speed,
-			.radius = PIXEL_TO_METER * 0.25f,
+			.radius = PIXEL_TO_METER * 250 * src.accumulated,
 		};
 		src.particles.push_back(pe);
 		src.accumulated = 0;
