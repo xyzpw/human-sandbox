@@ -198,6 +198,7 @@ static void bodyPartCheckStab(BodyPart &bp, const b2ContactHitEvent &hit)
 		BodyPartBleedSource src = {
 			.position_local = pos_local,
 			.direction = dir,
+			.speed = 1000.f / (4 * B2_PI) * bleed,
 			.rate = bleed,
 		};
 
