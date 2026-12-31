@@ -192,7 +192,8 @@ static void bodyPartCheckStab(BodyPart &bp, const b2ContactHitEvent &hit)
 	b2Vec2 pos_local = hit.point - rb.getPosition();
 
 	if (energy > 3) {
-		float bleed = 0.004f;
+		bool artery = randFloat() < energy / 30;
+		float bleed = artery ? bp.artery_flow_rate : 2e-4f;
 		b2Vec2 dir = b2Normalize(pos_local);
 
 		BodyPartBleedSource src = {
@@ -579,6 +580,7 @@ void BodyPart::loadDefaults(BodyPartType t)
 		impact_resistance = 80;
 		break_force = 500;
 		break_force_torque = 80;
+		artery_flow_rate = 0.0024f;
 		texture = asset_manager.getTexture("person_head.png");
 		break;
 	case torso_top:
@@ -587,6 +589,7 @@ void BodyPart::loadDefaults(BodyPartType t)
 		impact_resistance = t == torso_top ? 250 : 300;
 		break_force = t == torso_top ? 3000 : 1275;
 		break_force_torque = t == torso_top ? 80 : 1000;
+		artery_flow_rate = t == torso_top ? 0.011f : 0.0066f;
 		texture = asset_manager.getTexture("person_body.png");
 		break;
 	case arm_upper:
@@ -594,6 +597,7 @@ void BodyPart::loadDefaults(BodyPartType t)
 		impact_resistance = 500;
 		break_force = 2000;
 		break_force_torque = 400;
+		artery_flow_rate = t == arm_upper ? 0.001f : 0.0006f;
 		texture = asset_manager.getTexture("person_limb.png");
 		break;
 	case leg_upper:
@@ -601,12 +605,14 @@ void BodyPart::loadDefaults(BodyPartType t)
 		impact_resistance = 500;
 		break_force = t == leg_upper ? 4000 : 2500;
 		break_force_torque = 400;
+		artery_flow_rate = t == leg_upper ? 0.0058f : 0.001f;
 		texture = asset_manager.getTexture("person_limb.png");
 		break;
 	case foot:
 		impact_resistance = 500;
 		break_force = 1861;
 		break_force_torque = 200;
+		artery_flow_rate = 0.0009f;
 		texture = asset_manager.getTexture("person_foot.png");
 		break;
 	default:

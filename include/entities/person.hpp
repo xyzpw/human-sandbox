@@ -61,6 +61,7 @@ struct BodyPart : Entity {
 	float break_force;
 	// torque required to break bone
 	float break_force_torque;
+	float artery_flow_rate = 0;
 
 	float health;
 	Container blood;
